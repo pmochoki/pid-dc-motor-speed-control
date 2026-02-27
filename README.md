@@ -54,30 +54,27 @@ This gives a reasonable first-order approximation of how a real DC motor speed r
 
 ---
 
-### Tuning PID gains (Kp, Ki, Kd)
+### Tuning PID gains (Kp, Ki, Kd) and scenarios
 
-At the top of `main.py` you will find a configuration section:
+The high-level simulation and controller settings are collected in a `Config` dataclass inside `main.py`.  
+You can change behaviour in **two ways**:
 
-```python
-# PID gains
-KP: float = 0.005
-KI: float = 0.02
-KD: float = 0.0005
+- **Edit defaults in code**: update the `Config` defaults in `main.py`.  
+- **Override from the command line**: pass arguments such as `--kp`, `--ki`, `--kd`, etc.
+
+For example:
+
+```bash
+python main.py --kp 0.008 --ki 0.03 --kd 0.0008 --scenario multi_step
 ```
 
-You can edit these constants directly to explore different closed-loop behaviours:
+Guidance:
 
 - Increase **Kp** to reduce rise time, but too high can cause overshoot/oscillation.  
 - Increase **Ki** to eliminate steady-state error faster, but too high can cause slow oscillations or windup.  
 - Increase **Kd** to add damping and reduce overshoot, but too high can amplify noise.
 
-The script also defines optional **output limits** and **integral limits** to mimic actuator saturation and reduce integral windup:
-
-```python
-CONTROL_OUTPUT_LIMITS = (-5.0, 5.0)
-INTEGRAL_LIMITS = (-2000.0, 2000.0)
-```
-
+The script also defines optional **output limits** and **integral limits** (inside the `Config` class) to mimic actuator saturation and reduce integral windup.  
 These can be modified for different scenarios or set to `(None, None)` to disable clamping.
 
 ---
@@ -98,7 +95,7 @@ These can be modified for different scenarios or set to `(None, None)` to disabl
    pip install -r requirements.txt
    ```
 
-3. **Run the simulation**:
+3. **Run the simulation** (using defaults):
 
    ```bash
    python main.py
@@ -106,10 +103,21 @@ These can be modified for different scenarios or set to `(None, None)` to disabl
 
    The script will:
 
-   - Print the final speed vs target speed in the terminal.  
+   - Print the final speed vs (final) reference speed in the terminal.  
    - Open a Matplotlib window showing:
      - Target vs actual motor speed (RPM) over time.  
      - Speed error (RPM) vs time.
+   - Save a PNG image of the figure to `results/pid_dc_motor_response.png`.
+
+4. **Optional: run custom scenarios / gains**:
+
+   ```bash
+   # Single-step reference with modified gains and no disturbance
+   python main.py --scenario single_step --kp 0.006 --ki 0.025 --kd 0.0007 --no-disturbance
+
+   # Multi-step reference with default disturbance
+   python main.py --scenario multi_step
+   ```
 
 ---
 
@@ -130,7 +138,7 @@ Suggested steps:
    - The target vs actual RPM curve.  
    - The error vs time plot.
 
-3. Save it in the project directory (e.g. `assets/pid_dc_motor_response.png`).
+3. Use the automatically saved figure at `results/pid_dc_motor_response.png` **or** take your own screenshot and save it (e.g. `assets/pid_dc_motor_response.png`).
 
 4. Link it here in the README, for example:
 

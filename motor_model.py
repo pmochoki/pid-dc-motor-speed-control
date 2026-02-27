@@ -38,7 +38,7 @@ class FirstOrderDCMotor:
         """Reset the motor speed."""
         self.speed_rpm = initial_speed_rpm
 
-    def step(self, control_input: float) -> float:
+    def step(self, control_input: float, disturbance: float = 0.0) -> float:
         """
         Advance the motor model by one timestep.
 
@@ -50,9 +50,9 @@ class FirstOrderDCMotor:
         tau = self.params.tau
         k_t = self.params.k_t
 
-        # Continuous-time first-order dynamics:
-        # dω/dt = (-ω + K_t * u) / τ
-        domega_dt = (-self.speed_rpm + k_t * control_input) / tau
+        # Continuous-time first-order dynamics with optional disturbance:
+        # dω/dt = (-ω + K_t * u + d) / τ
+        domega_dt = (-self.speed_rpm + k_t * control_input + disturbance) / tau
 
         # Discretize using Euler integration
         self.speed_rpm += domega_dt * self.dt
